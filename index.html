@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cyberpunk Portfolio — Veedha Priya</title>
+
+  <!-- Bootstrap (optional layout help) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- AOS for subtle entrance animations -->
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    /* ---------- THEME COLORS ---------- */
+    :root{
+      --bg-1: #05010a;
+      --neon-pink: #ff2d95;
+      --neon-cyan: #00f0ff;
+      --glass: rgba(255,255,255,0.04);
+      --card-bg: rgba(10,6,20,0.6);
+      --accent: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+    }
+
+    html,body{ height:100%; margin:0; font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial; background:var(--bg-1); color:#e6f6fb; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+
+    /* ---------- BACKGROUND: city skyline + neon particle layer ---------- */
+    body::before{
+      content:"";
+      position:fixed; inset:0; z-index:-3;
+      background:
+        radial-gradient(1200px 600px at 10% 10%, rgba(255,45,149,0.06), transparent 8%),
+        radial-gradient(900px 500px at 85% 20%, rgba(0,240,255,0.05), transparent 12%),
+        linear-gradient(180deg, rgba(2,0,8,0.65), rgba(0,0,0,0.95) 45%, #000 100%);
+      pointer-events:none;
+    }
+
+    /* animated skyline SVG container */
+    #skyline-wrap{
+      position: fixed; inset: auto 0 0 0; height:40vh; z-index:-2; pointer-events:none;
+      display:block; overflow:hidden;
+      bottom: -2vh;
+    }
+    #city {
+      width: 200%;
+      height:100%;
+      transform: translateX(0);
+      animation: drift 40s linear infinite;
+      opacity: 0.18;
+      filter: blur(0.8px) contrast(1.05) saturate(1.2);
+      mix-blend-mode: screen;
+    }
+    @keyframes drift {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* neon scanline overlay */
+    .scanlines {
+      position: fixed; inset:0; z-index:-1; pointer-events:none;
+      background-image: linear-gradient(transparent 94%, rgba(255,255,255,0.01) 95%);
+      background-size: 100% 6px;
+      mix-blend-mode: overlay;
+      opacity: 0.06;
+    }
+
+    /* floating neon particles */
+    #neon-canvas{
+      position: fixed; inset:0; z-index:-2; pointer-events:none;
+    }
+
+    /* ---------- NAV ---------- */
+    nav{
+      position: fixed; top:18px; right:28px; z-index:10;
+      display:flex; gap:8px; align-items:center;
+    }
+    nav a{
+      color:#fff; text-decoration:none; padding:6px 12px; border-radius:10px; font-weight:600;
+      background: rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.6);
+      transition: all 220ms ease;
+      backdrop-filter: blur(6px);
+    }
+    nav a:hover{ transform: translateY(-4px); color: var(--neon-cyan); box-shadow: 0 14px 40px rgba(0,240,255,0.06); }
+
+    /* ---------- HEADER / INTRO ---------- */
+    header{
+      min-height: 80vh;
+      display:flex; align-items:center; justify-content:center;
+      padding: 80px 20px;
+      position:relative; z-index:2;
+    }
+
+    .intro {
+      max-width: 1100px; width:100%;
+      display:flex; gap:36px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      padding: 28px; border-radius:16px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+      border: 1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 18px 60px rgba(0,0,0,0.7), 0 0 80px rgba(255,45,149,0.02) inset;
+    }
+
+    .left {
+      flex:1 1 520px; min-width:260px;
+    }
+
+    .right {
+      width:320px; display:flex; flex-direction:column; align-items:center; gap:14px;
+    }
+
+    /* Glitch / neon title */
+    .name {
+      font-size: 2.6rem; line-height:1; margin:0 0 8px 0;
+      font-weight:800; letter-spacing:1px;
+      color: var(--neon-pink);
+      position:relative;
+      text-shadow: 0 6px 30px rgba(255,45,149,0.12);
+    }
+
+    /* simple CSS glitch layers */
+    .name::before, .name::after{
+      content: attr(data-text);
+      position:absolute; left:0; top:0; width:100%;
+      clip-path: inset(0 0 0 0);
+      opacity:0.8;
+    }
+    .name::before { color: var(--neon-cyan); transform: translate(-2px,-2px); mix-blend-mode: screen; filter: blur(0.6px); }
+    .name::after { color: #fff; transform: translate(2px,2px); mix-blend-mode: screen; filter: blur(0.2px); opacity:0.5; }
+
+    /* blinking glitch slices */
+    @keyframes glitchA {
+      0% { transform:translate(0,0); opacity:1; }
+      20% { transform:translate(-6px,4px); opacity:0.9;}
+      40% { transform:translate(4px,-3px); opacity:0.8;}
+      60% { transform:translate(0,0); opacity:1;}
+      100% { transform:translate(0,0); opacity:1;}
+    }
+    .name.glitch { animation: glitchA 2.8s infinite linear; }
+
+    .subtitle {
+      color:#cfeff2; margin:10px 0 18px 0; opacity:0.95;
+      font-size:1.05rem;
+    }
+
+    /* Neon CTA */
+    .cta {
+      display:flex; gap:12px; align-items:center; flex-wrap:wrap;
+    }
+    .btn-neon {
+      background: linear-gradient(90deg, rgba(0,240,255,0.12), rgba(255,45,149,0.12));
+      padding:12px 18px; border-radius:12px; color:#000; font-weight:700; border:none; cursor:pointer;
+      position:relative; overflow:hidden;
+      box-shadow: 0 10px 36px rgba(255,45,149,0.06);
+    }
+    .btn-neon .inner {
+      display:inline-block; padding:8px 14px; border-radius:10px; background:var(--accent); color:#01070a;
+      box-shadow: 0 8px 26px rgba(0,0,0,0.5);
+    }
+    .btn-neon:hover { transform: translateY(-6px); box-shadow: 0 22px 60px rgba(255,45,149,0.08); }
+
+    .ghost {
+      color:#bfeff2; font-size:.95rem; text-decoration:underline; cursor:pointer;
+    }
+
+    /* profile image */
+    .profile {
+      width:240px; height:280px; border-radius:12px; overflow:hidden; border: 2px solid rgba(255,255,255,0.06);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow: 0 12px 50px rgba(0,0,0,0.6), 0 0 30px rgba(0,240,255,0.05) inset;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .profile img { width:100%; height:100%; object-fit:cover; display:block; }
+
+    /* social icons */
+    .socials { display:flex; gap:12px; margin-top:8px; }
+    .socials a { width:44px; height:44px; display:inline-grid; place-items:center; border-radius:10px; background: rgba(255,255,255,0.02); color:#fff; text-decoration:none; transition:all .18s ease; }
+    .socials a:hover { transform:translateY(-6px); box-shadow: 0 18px 40px rgba(255,45,149,0.06); color:var(--neon-cyan); background: linear-gradient(90deg, rgba(0,240,255,0.06), rgba(255,45,149,0.06)); }
+
+    /* ---------- SECTIONS ---------- */
+    section { padding:80px 20px; position:relative; z-index:2; }
+    h2 { color:var(--neon-cyan); text-align:center; margin-bottom:24px; }
+
+    .project-card { border-radius:12px; padding:18px; background: var(--card-bg); border:1px solid rgba(255,255,255,0.03); }
+    .project-card:hover { transform: translateY(-6px); box-shadow: 0 18px 60px rgba(0,240,255,0.04); transition: all .28s ease; }
+
+    /* contact form */
+    form { max-width:680px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
+    form input, form textarea { background: rgba(255,255,255,0.04); border:none; padding:12px; color:#e9fbff; border-radius:8px; }
+    form button { background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink)); border:none; padding:12px; border-radius:10px; font-weight:700; cursor:pointer; color:#001; }
+
+    footer { text-align:center; color:#99dbe1; padding:18px 12px; border-top:1px solid rgba(255,255,255,0.02); background:transparent; }
+
+    /* responsive */
+    @media (max-width:900px){
+      .intro { padding:18px; gap:18px; flex-direction:column-reverse; align-items:center; }
+      .right { width:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; }
+      .left { text-align:center; }
+      .name { font-size:2rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- NEON particle canvas -->
+  <canvas id="neon-canvas"></canvas>
+
+  <!-- skyline SVG (repeats and drifts) -->
+  <div id="skyline-wrap" aria-hidden="true">
+    <svg id="city" viewBox="0 0 2000 300" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <!-- simplified city silhouette with neon windows -->
+      <defs>
+        <linearGradient id="gradA" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#ff2d95" stop-opacity="0.25"/>
+          <stop offset="1" stop-color="#00f0ff" stop-opacity="0.25"/>
+        </linearGradient>
+      </defs>
+      <g fill="#060215">
+        <rect x="0" y="120" width="2000" height="180"></rect>
+        <!-- blocks to look like buildings -->
+        <rect x="60" y="40" width="120" height="260"></rect>
+        <rect x="200" y="80" width="90" height="220"></rect>
+        <rect x="330" y="20" width="160" height="280"></rect>
+        <rect x="520" y="100" width="140" height="200"></rect>
+        <rect x="700" y="40" width="220" height="260"></rect>
+        <rect x="970" y="70" width="110" height="230"></rect>
+        <rect x="1110" y="10" width="210" height="290"></rect>
+        <rect x="1350" y="90" width="150" height="210"></rect>
+        <rect x="1540" y="40" width="220" height="260"></rect>
+        <rect x="1800" y="120" width="120" height="180"></rect>
+      </g>
+      <!-- windows (neon dots) -->
+      <g id="windows" fill="#00f0ff" opacity="0.6">
+        <!-- repeated window dots across the skyline -->
+        <!-- (we'll animate their opacity in JS for flicker) -->
+        <circle cx="90" cy="70" r="3"/><circle cx="120" cy="100" r="3"/><circle cx="150" cy="140" r="3"/>
+        <circle cx="230" cy="120" r="3"/><circle cx="260" cy="150" r="3"/><circle cx="290" cy="90" r="3"/>
+        <circle cx="380" cy="60" r="3"/><circle cx="420" cy="110" r="3"/><circle cx="460" cy="80" r="3"/>
+        <circle cx="540" cy="140" r="3"/><circle cx="580" cy="90" r="3"/>
+        <circle cx="760" cy="60" r="3"/><circle cx="800" cy="120" r="3"/><circle cx="840" cy="90" r="3"/>
+        <circle cx="1000" cy="100" r="3"/><circle cx="1040" cy="70" r="3"/><circle cx="1080" cy="130" r="3"/>
+        <circle cx="1180" cy="60" r="3"/><circle cx="1220" cy="90" r="3"/>
+        <circle cx="1390" cy="120" r="3"/><circle cx="1430" cy="100" r="3"/><circle cx="1470" cy="70" r="3"/>
+        <circle cx="1600" cy="80" r="3"/><circle cx="1640" cy="130" r="3"/><circle cx="1680" cy="100" r="3"/>
+        <circle cx="1860" cy="140" r="3"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- subtle scanline -->
+  <div class="scanlines"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <!-- HEADER / INTRO -->
+  <header id="home" class="container">
+    <div class="intro" data-aos="fade-up">
+      <div class="left">
+        <h1 class="name glitch" data-text="VEEDHAPRIYAA">VEEDHAPRIYA</h1>
+        <p class="subtitle">Front-end Developer • UI/UX Enthusiast • Cyberpunk-inspired designs & interactive interfaces</p>
+
+        <div class="cta">
+          <button class="btn-neon" onclick="document.querySelector('#contact').scrollIntoView({behavior:'smooth'})" title="Contact">
+            <span class="inner">Let's Connect — Hire Me</span>
+          </button>
+          <a class="ghost" href="#projects">View Projects →</a>
+        </div>
+
+        <p style="margin-top:16px; color:#bfeff2;">Designs that feel alive — neon motion, subtle glitches, and pixel-perfect responsiveness. Available for freelance & collaborations.</p>
+      </div>
+
+      <div class="right">
+        <div class="profile" title="Profile image">
+          <!-- Replace with your photo -->
+          <img src="./image.jpeg" alt="Profile">
+        </div>
+
+        <div class="socials" aria-label="social links">
+          <!-- Replace hrefs with your links -->
+          <a href="https://github.com/veedha18?tab=repositories" title="GitHub"><i class="bi bi-github" style="font-size:20px;"></i></a>
+          <a href="mailto:veedhup@gmail.com" title="Email"><i class="bi bi-envelope-fill"></i></a>
+          <a href="https://t.me/yourtelegram" target="_blank" title="Telegram"><i class="bi bi-telegram"></i></a>
+          <a href="https://instagram.com/yourinstagram" target="_blank" title="Instagram"><i class="bi bi-instagram"></i></a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ABOUT -->
+  <section id="about" data-aos="fade-up">
+    <div class="container">
+      <h2>About Me</h2>
+      <p class="text-center">
+        I build interactive, responsive websites with a strong focus on UI/UX and motion design. I enjoy blending crisp UI, smooth micro-interactions,
+        and cinematic visuals to create memorable web experiences. My toolkit includes HTML, CSS, JavaScript, Bootstrap, and I’m exploring WebGL and animation libraries.
+      </p>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" data-aos="fade-up">
+    <div class="container">
+      <h2>Projects</h2>
+      <div class="row g-4">
+        <div class="col-md-4"><div class="project-card"><h5>Portfolio Website</h5><p>A responsive personal portfolio using HTML, CSS & Bootstrap.</p></div></div>
+        <div class="col-md-4"><div class="project-card"><h5>Weather App</h5><p>Uses API to show real-time weather data for any city.</p></div></div>
+        <div class="col-md-4"><div class="project-card"><h5>To-Do List</h5><p>A simple task manager with add/delete functionality.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills" data-aos="fade-up">
+    <div class="container">
+      <h2>Skills</h2>
+      <div class="row text-center g-4">
+        <div class="col-6 col-md-3"><img src="https://cdn-icons-png.flaticon.com/512/732/732212.png" width="40"><h5>HTML</h5></div>
+        <div class="col-6 col-md-3"><img src="https://cdn-icons-png.flaticon.com/512/732/732190.png" width="40"><h5>CSS</h5></div>
+        <div class="col-6 col-md-3"><img src="https://cdn-icons-png.flaticon.com/512/5968/5968672.png" width="40"><h5>Bootstrap</h5></div>
+        <div class="col-6 col-md-3"><img src="https://cdn-icons-png.flaticon.com/512/5968/5968292.png" width="40"><h5>JavaScript</h5></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" data-aos="fade-up">
+    <div class="container">
+      <h2>Contact Me</h2>
+      <form action="https://formspree.io/f/mnqepljw" method="POST">
+        <input type="text" name="name" placeholder="Your Name" required>
+        <input type="email" name="email" placeholder="Your Email" required>
+        <textarea name="message" rows="5" placeholder="Your Message" required></textarea>
+        <button type="submit">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Veedha Priyaa. All rights reserved.</p>
+  </footer>
+
+  <!-- SCRIPTS: AOS + neon animations -->
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+  <script>
+    AOS.init({ once: true, duration: 800 });
+
+    /* ------- neon particle canvas (small floating lights) ------- */
+    (function(){
+      const canvas = document.getElementById('neon-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = innerWidth;
+      let h = canvas.height = innerHeight;
+      const particles = [];
+      const COUNT = Math.round((w*h)/90000); // scales with screen area
+
+      function rand(min,max){ return Math.random()*(max-min)+min; }
+      function init(){
+        particles.length = 0;
+        for(let i=0;i<COUNT;i++){
+          particles.push({
+            x: Math.random()*w,
+            y: Math.random()*h,
+            r: rand(0.8,3.2),
+            vx: rand(-0.15,0.15),
+            vy: rand(-0.05,0.05),
+            hue: Math.random()<0.5 ? 190 + Math.random()*30 : 320 + Math.random()*20,
+            alpha: rand(0.05,0.25)
+          });
+        }
+      }
+      function resize(){ w=canvas.width=innerWidth; h=canvas.height=innerHeight; init(); }
+      addEventListener('resize', resize, {passive:true});
+      init();
+
+      function draw(){
+        ctx.clearRect(0,0,w,h);
+        for(const p of particles){
+          p.x += p.vx; p.y += p.vy;
+          if(p.x < -10) p.x = w+10;
+          if(p.x > w+10) p.x = -10;
+          if(p.y < -10) p.y = h+10;
+          if(p.y > h+10) p.y = -10;
+
+          // glow
+          ctx.beginPath();
+          ctx.fillStyle = `hsla(${p.hue},85%,60%,${p.alpha})`;
+          ctx.shadowBlur = p.r*6;
+          ctx.shadowColor = `hsla(${p.hue},85%,60%,${p.alpha})`;
+          ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    /* ------- flicker windows in SVG skyline ------- */
+    (function(){
+      const windows = document.querySelectorAll('#windows circle');
+      function flicker(){
+        windows.forEach((c,i)=>{
+          const t = Math.random();
+          const base = (Math.random()<0.12) ? (0.6 + Math.random()*0.4) : (0.08 + Math.random()*0.5);
+          c.style.opacity = base;
+          // occasionally make very bright
+          if(Math.random()<0.03) c.style.opacity = 1;
+        });
+      }
+      setInterval(flicker, 350);
+      flicker();
+    })();
+
+    /* ------- simple nav active on scroll ------- */
+    (function(){
+      const links = document.querySelectorAll('nav a');
+      const sections = [...links].map(l => document.querySelector(l.getAttribute('href')));
+      function onScroll(){
+        const y = pageYOffset + innerHeight/3;
+        let idx = 0;
+        for(let i=0;i<sections.length;i++){
+          if(sections[i] && sections[i].offsetTop <= y) idx = i;
+        }
+        links.forEach((ln,i)=> ln.classList.toggle('active', i===idx));
+      }
+      addEventListener('scroll', onScroll, {passive:true});
+      onScroll();
+    })();
+
+    /* ------- small title glitch timing tweak (random slight glitch intervals) ------- */
+    (function(){
+      const title = document.querySelector('.name');
+      function maybeGlitch(){
+        title.classList.add('glitch');
+        setTimeout(()=> title.classList.remove('glitch'), 220 + Math.random()*400);
+        setTimeout(maybeGlitch, 2000 + Math.random()*4000);
+      }
+      setTimeout(maybeGlitch, 1200);
+    })();
+
+    /* Optional: smooth scroll for internal anchors (safe fallback) */
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', e=>{
+        const tgt = document.querySelector(a.getAttribute('href'));
+        if(tgt){ e.preventDefault(); tgt.scrollIntoView({behavior:'smooth', block:'start'}); }
+      });
+    });
+
+  </script>
+</body>
+</html>
